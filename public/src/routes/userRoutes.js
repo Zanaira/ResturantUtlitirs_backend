@@ -1,0 +1,16 @@
+import express from "express";
+import {
+  createUser,
+  getUserProfile,
+  loginUser,
+  logoutUser,
+} from "../controllers/userController.js";
+import { protect, authorize } from "../services/authmiddleware.js";
+const router = express.Router();
+
+router.post("/register", createUser); // Or protect+authorize('Admin') if only admins create users
+router.post("/login", loginUser);
+router.get("/:id", protect, getUserProfile);
+router.post("/logout", protect, logoutUser);
+
+export default router;
