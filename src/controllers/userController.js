@@ -5,8 +5,18 @@ dotenv.config();
 
 export async function createUser(req, res) {
   try {
-    const { fullName, email, password, role, phone, address, restaurantId } =
-      req.body;
+    const {
+      fullName,
+      email,
+      password,
+      role,
+      phone,
+      adress,
+      restaurantId,
+      position,
+      salary,
+      isActive,
+    } = req.body;
 
     // --- Basic validation ---
     if (!fullName || !email || !password || !role) {
@@ -57,8 +67,11 @@ export async function createUser(req, res) {
       password,
       role,
       phone,
-      address,
-      restaurantId,
+      adress,
+      restaurantId: restaurantId || null,
+      position: position || null,
+      salary: salary || null,
+      isActive: isActive !== undefined ? isActive : true,
     });
 
     await user.save();
@@ -188,11 +201,22 @@ export async function deleteUser(req, res) {
 export async function updateUser(req, res) {
   try {
     const { id } = req.params;
-    const allowedFields = ["fullName", "phone", "address", "restaurantId"];
+
+    // Include all fields you want to allow for update
+    const allowedFields = [
+      "fullName",
+      "phone",
+      "adress",
+      "restaurantId",
+      "position",
+      "salary",
+      "isActive",
+      //    "email"
+    ];
 
     const updateData = {};
     for (const field of allowedFields) {
-      if (req.body[field]) updateData[field] = req.body[field];
+      if (req.body[field] !== undefined) updateData[field] = req.body[field];
     }
 
     const updatedUser = await User.findByIdAndUpdate(id, updateData, {
@@ -208,6 +232,42 @@ export async function updateUser(req, res) {
     });
   } catch (error) {
     console.error("updateUser error:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+}
+
+export const getStaffUsers = async (req, res) => {
+  try {
+    const staffUsers = await User.find({ role: "staff" })
+      // .select(
+      //   "fullName email phone address role restaurantId createdAt updatedAt"
+      // )
+      .populate("restaurantId", "name");
+
+    res.status(200).json({
+      success: true,
+      count: staffUsers.length,
+      staffUsers,
+    });
+  } catch (error) {
+    console.error("getStaffUsers error:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+// GET staff by ID (admin only)
+export async function getStaffById(req, res) {
+  try {
+    const { id } = req.params; // <-- use the param!
+    const staff = await User.findById(id)
+      .select("-password")
+      .populate("restaurantId", "name");
+
+    if (!staff) return res.status(404).json({ message: "Staff not found" });
+
+    res.status(200).json({ user: staff });
+  } catch (error) {
+    console.error(error);
     res.status(500).json({ message: "Internal server error" });
   }
 }

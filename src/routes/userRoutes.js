@@ -4,16 +4,21 @@ import {
   getUserProfile,
   loginUser,
   logoutUser,
-  updateUser,
-  deleteUser,
+  getStaffUsers,
+  getStaffById,
 } from "../controllers/userController.js";
+import { updateUser } from "../controllers/userController.js";
+import { deleteUser } from "../controllers/userController.js";
 import { protect } from "../services/authmiddleware.js";
 const router = express.Router();
 
 router.post("/register", createUser); // Or protect+authorize('Admin') if only admins create users
 router.post("/login", loginUser);
+router.get("/staff", protect, getStaffUsers);
+router.get("/staff/:id", protect, getStaffById);
 router.get("/:id", protect, getUserProfile);
 router.post("/logout", protect, logoutUser);
-router.put("/:id", protect, updateUser);
-router.delete("/:id", protect, deleteUser);
+router.put("/:id", updateUser);
+router.delete("/:id", deleteUser);
+
 export default router;
