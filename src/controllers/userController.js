@@ -155,7 +155,9 @@ export async function loginUser(req, res) {
 export async function getUserProfile(req, res) {
   try {
     // req.user is coming from verifyToken middleware
-    const user = await User.findById(req.user.id).select("-password");
+    const user = await User.findById(req.user.id)
+      .select("-password")
+      .populate("restaurantId", "name");
 
     if (!user) {
       return res.status(404).json({ message: "User not found" });
@@ -268,6 +270,47 @@ export async function getStaffById(req, res) {
     res.status(200).json({ user: staff });
   } catch (error) {
     console.error(error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+}
+
+// Count staff & customers (Admin dashboard)
+export async function getUserCounts(req, res) {
+  try {
+    const [staffCount, customerCount] = await Promise.all([
+      User.countDocuments({ role: "staff" }),
+      User.countDocuments({ role: "customer" }),
+    ]);
+
+    res.status(200).json({
+      success: true,
+      counts: {
+        staff: staffCount,
+        customers: customerCount,
+      },
+    });
+  } catch (error) {
+    console.error("getUserCounts error:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+}
+// Count active & inactive staff
+export async function getStaffStatusCounts(req, res) {
+  try {
+    const [activeStaff, inactiveStaff] = await Promise.all([
+      User.countDocuments({ role: "staff", isActive: true }),
+      User.countDocuments({ role: "staff", isActive: false }),
+    ]);
+
+    res.status(200).json({
+      success: true,
+      staffStatus: {
+        active: activeStaff,
+        inactive: inactiveStaff,
+      },
+    });
+  } catch (error) {
+    console.error("getStaffStatusCounts error:", error);
     res.status(500).json({ message: "Internal server error" });
   }
 }

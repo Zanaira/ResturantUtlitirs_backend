@@ -95,3 +95,21 @@ export const deleteMenuItem = async (req, res) => {
     res.status(500).json({ message: "Failed to delete menu item", error: err });
   }
 };
+// ---------------- GET BY RESTAURANT ID ----------------
+export const getMenuByRestaurantId = async (req, res) => {
+  try {
+    const menuItems = await Menu.find({
+      restaurantId: req.params.restaurantId,
+    });
+
+    if (menuItems.length === 0) {
+      return res
+        .status(404)
+        .json({ message: "No menu items found for this restaurant" });
+    }
+
+    res.status(200).json(menuItems);
+  } catch (err) {
+    res.status(500).json({ message: "Failed to fetch menu items", error: err });
+  }
+};

@@ -22,17 +22,25 @@ export const createRestaurant = async (req, res) => {
 };
 
 // ---------------- GET ALL ----------------
+
 export const getAllRestaurants = async (req, res) => {
   try {
-    const restaurants = await Restaurant.find().populate(
-      "adminId",
-      "fullName email"
-    );
-    res.status(200).json(restaurants);
-  } catch (err) {
-    res
-      .status(500)
-      .json({ message: "Failed to fetch restaurants", error: err });
+    const restaurants = await Restaurant.find(
+      { status: "active" }, // only active restaurants
+      "_id name address phone" // select needed fields only
+    ).sort({ name: 1 });
+
+    res.status(200).json({
+      success: true,
+      count: restaurants.length,
+      restaurants,
+    });
+  } catch (error) {
+    console.error("getAllRestaurants error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch restaurants",
+    });
   }
 };
 
